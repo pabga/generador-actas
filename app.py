@@ -1,4 +1,3 @@
-# streamlit run generar_acta.py
 import datetime
 import io
 import json
@@ -38,7 +37,7 @@ except Exception as e:
     st.stop()
 
 
-# --- FUNCIÓN DE FORMATEO ACTUALIZADA (DEVUELVE AMBOS FORMATOS) ---
+# --- FUNCIÓN DE FORMATEO (SIEMPRE DEVUELVE 7,00 (Siete/00)) ---
 def formatear_nota_especial(nota_str):
     if not nota_str or nota_str.strip() == "":
         return {"simple": "AUSENTE", "formal": "AUSENTE"}
@@ -61,20 +60,11 @@ def formatear_nota_especial(nota_str):
     nota_formateada_coma = f"{nota_num:.2f}".replace(".", ",")
     decimal_dos_digitos = f"{parte_decimal:02d}"
 
-    # Formato 1: 7 (Siete) si es entero, o 7,50 (Siete/50) si tiene decimal
-    if parte_decimal == 0:
-        formato_simple = f"{parte_entera} ({palabra_entera})"
-    else:
-        formato_simple = (
-            f"{nota_formateada_coma} ({palabra_entera}/{decimal_dos_digitos})"
-        )
-
-    # Formato 2: Siempre con decimales y barra -> 7,00 (Siete/00)
-    formato_formal = (
+    formato_completo = (
         f"{nota_formateada_coma} ({palabra_entera}/{decimal_dos_digitos})"
     )
 
-    return {"simple": formato_simple, "formal": formato_formal}
+    return {"simple": formato_completo, "formal": formato_completo}
 
 
 # --- Cargar plantilla ---
@@ -110,9 +100,8 @@ def cargar_datos_google_sheets():
 
 df_cursos, df_alumnos, df_inscripciones = cargar_datos_google_sheets()
 
+
 # --- 4. INTERFAZ DE STREAMLIT (con tu login) ---
-
-
 def check_login(password):
     try:
         correct_password = st.secrets["app_password"]
@@ -225,10 +214,8 @@ if check_login(password_ingresado):
             nota_ingresada_str = notas_ingresadas.get(alumno["DNI"], "")
 
             formatos = formatear_nota_especial(nota_ingresada_str)
-            alumno_dict["resultado"] = formatos["simple"]  # Ej: 7 (Siete)
-            alumno_dict["resultado_formal"] = formatos[
-                "formal"
-            ]  # Ej: 7,00 (Siete/00)
+            alumno_dict["resultado"] = formatos["simple"]
+            alumno_dict["resultado_formal"] = formatos["formal"]
 
             lista_alumnos_para_plantilla.append(alumno_dict)
 
